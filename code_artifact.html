@@ -1,0 +1,1434 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Бизнес-этикет: Переговоры</title>
+    <!-- Подключение пиксельного шрифта с поддержкой кириллицы -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rubik:wght@500;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --pixel-font: 'Press Start 2P', monospace;
+            --ui-font: 'Rubik', sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #181a24;
+            color: #f8fafc;
+            font-family: var(--ui-font);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .pixel-text {
+            font-family: var(--pixel-font);
+            line-height: 1.5;
+        }
+
+        .pixel-box {
+            background: #232736;
+            border: 4px solid #f59e0b;
+            box-shadow: 0 8px 0 #0f111a, inset 0 0 0 3px #161822;
+            border-radius: 10px;
+        }
+
+        .pixel-btn {
+            font-family: var(--ui-font);
+            font-weight: 700;
+            background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+            color: #181a24;
+            border: 3px solid #fef3c7;
+            box-shadow: 0 5px 0 #92400e;
+            border-radius: 8px;
+            transition: transform 0.08s, box-shadow 0.08s, filter 0.15s;
+            cursor: pointer;
+        }
+
+        .pixel-btn:hover {
+            filter: brightness(1.08);
+        }
+
+        .pixel-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #92400e;
+        }
+
+        .pixel-btn-secondary {
+            background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+            color: #ffffff;
+            border: 3px solid #dbeafe;
+            box-shadow: 0 5px 0 #1e3a8a;
+        }
+
+        .pixel-btn-secondary:active {
+            box-shadow: 0 1px 0 #1e3a8a;
+        }
+
+        .option-btn {
+            text-align: left;
+            background: #2d3348;
+            border: 3px solid #475569;
+            box-shadow: 0 4px 0 #151824;
+            color: #f1f5f9;
+            border-radius: 8px;
+            transition: all 0.12s ease;
+            cursor: pointer;
+        }
+
+        .option-btn:hover {
+            background: #38405a;
+            border-color: #f59e0b;
+            transform: translateY(-2px);
+        }
+
+        .option-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #151824;
+        }
+
+        #game-container {
+            position: relative;
+            width: 100%;
+            max-width: 960px;
+            aspect-ratio: 16 / 10;
+            max-height: 76vh;
+            border: 4px solid #334155;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #1e2230;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+        }
+
+        @keyframes floatBounce {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-4px); }
+        }
+
+        .animate-float {
+            animation: floatBounce 1.4s ease-in-out infinite;
+        }
+
+        /* Скроллбар для длинных диалогов на маленьких экранах */
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: #161822;
+            border-radius: 4px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #f59e0b;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="p-2 sm:p-4">
+
+    <!-- Верхняя панель статуса (HUD) -->
+    <div class="w-full max-w-[960px] mb-2 sm:mb-3 flex flex-wrap items-center justify-between gap-2 bg-[#232736] border-2 border-[#3b4259] rounded-xl px-3 py-2 shadow-lg">
+        <div class="flex items-center gap-2 sm:gap-3">
+            <span class="text-xl sm:text-2xl">🏢</span>
+            <div>
+                <h1 class="pixel-text text-[10px] sm:text-xs text-amber-400">ОФИС ПЕРЕГОВОРОВ</h1>
+                <p id="objective-text" class="text-xs sm:text-sm text-slate-300 font-medium">Цель: Подойдите к Менеджеру Ли (Уровень 1/3)</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-3 sm:gap-5">
+            <!-- Прогресс уровней -->
+            <div class="flex items-center gap-1.5 bg-[#161822] px-2.5 py-1.5 rounded-lg border border-slate-700">
+                <span class="text-xs text-slate-400">Этап:</span>
+                <span id="stage-badge" class="pixel-text text-xs text-emerald-400">1/3</span>
+            </div>
+
+            <!-- Шкала доверия -->
+            <div class="flex items-center gap-2 bg-[#161822] px-2.5 py-1.5 rounded-lg border border-slate-700">
+                <span class="text-xs text-slate-300 font-bold">🤝 Доверие:</span>
+                <div class="w-20 sm:w-28 h-3.5 bg-slate-800 rounded overflow-hidden border border-slate-600 p-0.5">
+                    <div id="trust-bar" class="h-full bg-gradient-to-r from-emerald-500 to-lime-400 transition-all duration-300 rounded-xs" style="width: 100%;"></div>
+                </div>
+                <span id="trust-value" class="text-xs font-bold text-emerald-400">100%</span>
+            </div>
+
+            <!-- Кнопка звука -->
+            <button id="sound-toggle" class="p-2 bg-[#161822] hover:bg-slate-800 border border-slate-700 rounded-lg text-sm transition" title="Включить/выключить звук">
+                🔊
+            </button>
+        </div>
+    </div>
+
+    <!-- Основной контейнер игры -->
+    <div id="game-container">
+        <canvas id="gameCanvas"></canvas>
+
+        <!-- Подсказка взаимодействия внизу экрана игры -->
+        <div id="interact-prompt" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 bg-[#161822]/95 border-2 border-amber-400 text-amber-300 px-4 py-2 rounded-full shadow-lg flex items-center gap-2 animate-float pointer-events-none z-10">
+            <span class="text-base">💬</span>
+            <span id="interact-label" class="text-xs sm:text-sm font-bold">Нажмите [E] или [Пробел], чтобы начать переговоры</span>
+        </div>
+
+        <!-- Стартовый экран -->
+        <div id="start-overlay" class="absolute inset-0 bg-[#12141d]/90 backdrop-blur-xs flex items-center justify-center p-4 z-30">
+            <div class="pixel-box max-w-lg w-full p-5 sm:p-7 text-center">
+                <div class="inline-block bg-red-600/20 border-2 border-red-500 text-red-300 px-3 py-1 rounded-full text-xs font-bold mb-3">
+                    🇨🇳 МЕЖДУНАРОДНЫЙ БИЗНЕС-СИМУЛЯТОР 🇪🇺
+                </div>
+                <h2 class="pixel-text text-base sm:text-xl text-amber-400 mb-3 leading-relaxed">
+                    ДЕЛОВОЙ ЭТИКЕТ:<br>МИССИЯ В ШАНХАЕ
+                </h2>
+                <p class="text-slate-300 text-xs sm:text-sm mb-5 leading-relaxed">
+                    Вы — европейский менеджер, прибывший в современный офис в Шанхае. Ваша задача — поочередно провести переговоры с <b>тремя китайскими партнерами</b>, соблюдая тонкости делового этикета («гуаньси» и сохранение «лица»).
+                </p>
+
+                <div class="grid grid-cols-2 gap-2.5 text-left bg-[#161822] p-3 rounded-lg border border-slate-700 mb-5 text-xs">
+                    <div class="flex items-center gap-2">
+                        <span class="bg-slate-800 px-2 py-1 rounded border border-slate-600 font-mono text-amber-300">WASD / ◀▲▼▶</span>
+                        <span class="text-slate-300">Ходьба (или клик)</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="bg-slate-800 px-2 py-1 rounded border border-slate-600 font-mono text-amber-300">E / Пробел</span>
+                        <span class="text-slate-300">Диалог с партнером</span>
+                    </div>
+                </div>
+
+                <button id="start-btn" class="pixel-btn w-full py-3.5 text-sm sm:text-base uppercase tracking-wider">
+                    ▶ Начать рабочий день
+                </button>
+            </div>
+        </div>
+
+        <!-- Окно диалога и выбора ответа -->
+        <div id="dialogue-overlay" class="hidden absolute inset-0 bg-[#0f111a]/80 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 z-20">
+            <div class="pixel-box max-w-2xl w-full p-4 sm:p-6 max-h-full overflow-y-auto custom-scroll">
+                <!-- Шапка собеседника -->
+                <div class="flex items-center justify-between border-b-2 border-slate-700 pb-3 mb-3">
+                    <div class="flex items-center gap-3">
+                        <div id="npc-avatar" class="w-12 h-12 rounded-lg bg-red-900/50 border-2 border-amber-400 flex items-center justify-center text-2xl shrink-0">
+                            👔
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span id="npc-level-tag" class="bg-amber-500/20 text-amber-300 border border-amber-500/50 text-[10px] font-bold px-2 py-0.5 rounded">УРОВЕНЬ 1</span>
+                                <h3 id="npc-name" class="font-extrabold text-base sm:text-lg text-white">Менеджер Ли</h3>
+                            </div>
+                            <p id="npc-role" class="text-xs text-slate-400">Руководитель отдела закупок</p>
+                        </div>
+                    </div>
+                    <button id="close-dialogue-btn" class="text-slate-400 hover:text-white bg-slate-800 hover:bg-slate-700 px-2.5 py-1 rounded-lg text-xs font-bold border border-slate-600">
+                        Отойти ✕
+                    </button>
+                </div>
+
+                <!-- Реплика партнера -->
+                <div class="bg-[#161822] border-l-4 border-red-500 p-3.5 rounded-r-lg mb-4">
+                    <p id="npc-speech" class="text-xs sm:text-sm text-slate-200 leading-relaxed mb-2"></p>
+                    <p id="npc-question" class="text-xs sm:text-sm font-bold text-amber-300"></p>
+                </div>
+
+                <!-- Контейнер вариантов ответа -->
+                <div id="options-container" class="space-y-2.5">
+                    <!-- Кнопки вариантов генерируются через JS -->
+                </div>
+
+                <!-- Блок результата ответа (объяснение этикета) -->
+                <div id="feedback-box" class="hidden mt-4 p-4 rounded-lg border-2">
+                    <div class="flex items-start gap-2.5">
+                        <span id="feedback-icon" class="text-2xl shrink-0">✅</span>
+                        <div>
+                            <h4 id="feedback-title" class="font-extrabold text-sm sm:text-base mb-1"></h4>
+                            <p id="feedback-desc" class="text-xs sm:text-sm leading-relaxed"></p>
+                        </div>
+                    </div>
+                    <div class="mt-4 flex justify-end">
+                        <button id="feedback-continue-btn" class="pixel-btn px-5 py-2 text-xs sm:text-sm">
+                            Продолжить ➔
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Финальный экран победы / завершения -->
+        <div id="end-overlay" class="hidden absolute inset-0 bg-[#12141d]/92 backdrop-blur-sm flex items-center justify-center p-4 z-30">
+            <div class="pixel-box max-w-lg w-full p-6 text-center">
+                <div id="end-emoji" class="text-5xl mb-3">🏆🇨🇳🤝🇪🇺</div>
+                <h2 id="end-title" class="pixel-text text-base sm:text-xl text-emerald-400 mb-3">
+                    КОНТРАКТ ПОДПИСАН!
+                </h2>
+                <p id="end-summary" class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-5">
+                    Вы блестяще провели все три раунда переговоров! Китайские партнеры высоко оценили ваше уважение к их традициям и деловому этикету.
+                </p>
+
+                <div class="bg-[#161822] border border-slate-700 rounded-xl p-4 mb-5 grid grid-cols-2 gap-3">
+                    <div>
+                        <div class="text-xs text-slate-400">Итоговое доверие</div>
+                        <div id="final-trust" class="pixel-text text-base sm:text-lg text-emerald-400 mt-1">100%</div>
+                    </div>
+                    <div>
+                        <div class="text-xs text-slate-400">Статус сделки</div>
+                        <div id="final-rank" class="font-extrabold text-sm sm:text-base text-amber-400 mt-1">Мастер Гуаньси</div>
+                    </div>
+                </div>
+
+                <button id="restart-btn" class="pixel-btn w-full py-3.5 text-sm sm:text-base uppercase">
+                    ↻ Сыграть снова
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Панель управления для мобильных устройств и мыши (вне канваса, снизу по центру) -->
+    <div class="w-full max-w-[960px] mt-3 flex items-center justify-between gap-4 px-2">
+        <!-- Виртуальная крестовина D-Pad -->
+        <div class="grid grid-cols-3 gap-1.5 w-36 sm:w-40">
+            <div></div>
+            <button data-dir="up" class="dpad-btn bg-[#232736] active:bg-amber-500 active:text-slate-900 border-2 border-slate-600 rounded-lg p-2.5 text-center font-bold shadow">▲</button>
+            <div></div>
+            <button data-dir="left" class="dpad-btn bg-[#232736] active:bg-amber-500 active:text-slate-900 border-2 border-slate-600 rounded-lg p-2.5 text-center font-bold shadow">◀</button>
+            <button data-dir="down" class="dpad-btn bg-[#232736] active:bg-amber-500 active:text-slate-900 border-2 border-slate-600 rounded-lg p-2.5 text-center font-bold shadow">▼</button>
+            <button data-dir="right" class="dpad-btn bg-[#232736] active:bg-amber-500 active:text-slate-900 border-2 border-slate-600 rounded-lg p-2.5 text-center font-bold shadow">▶</button>
+        </div>
+
+        <div class="hidden sm:block text-center text-xs text-slate-400 max-w-xs">
+            Кликните в любое место офиса, чтобы направить персонажа, или используйте стрелки / WASD.
+        </div>
+
+        <!-- Кнопка действия -->
+        <button id="mobile-action-btn" class="pixel-btn pixel-btn-secondary px-5 py-4 text-xs sm:text-sm flex items-center gap-2">
+            <span>💬</span>
+            <span>Говорить [E]</span>
+        </button>
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * ЗВУКОВОЙ СИНТЕЗАТОР (Web Audio API - процедурные 8-bit звуки без внешних файлов)
+         * ============================================================================
+         */
+        class RetroAudio {
+            constructor() {
+                this.ctx = null;
+                this.enabled = true;
+                this.lastStepTime = 0;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioContext();
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            playTone(freq, type, duration, volume = 0.12, delay = 0) {
+                if (!this.enabled) return;
+                try {
+                    this.init();
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+
+                    gain.gain.setValueAtTime(volume, this.ctx.currentTime + delay);
+                    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + duration);
+
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+
+                    osc.start(this.ctx.currentTime + delay);
+                    osc.stop(this.ctx.currentTime + delay + duration);
+                } catch (e) {
+                    // Игнорируем ограничения автовоспроизведения до первого клика
+                }
+            }
+
+            step() {
+                const now = performance.now();
+                if (now - this.lastStepTime < 230) return;
+                this.lastStepTime = now;
+                this.playTone(140 + Math.random() * 30, 'triangle', 0.05, 0.05);
+            }
+
+            talk() {
+                this.playTone(440, 'square', 0.06, 0.08, 0);
+                this.playTone(580, 'square', 0.08, 0.08, 0.06);
+            }
+
+            success() {
+                this.playTone(523.25, 'square', 0.1, 0.12, 0);      // C5
+                this.playTone(659.25, 'square', 0.1, 0.12, 0.1);    // E5
+                this.playTone(783.99, 'square', 0.12, 0.12, 0.2);   // G5
+                this.playTone(1046.50, 'square', 0.25, 0.14, 0.32); // C6
+            }
+
+            error() {
+                this.playTone(240, 'sawtooth', 0.15, 0.12, 0);
+                this.playTone(180, 'sawtooth', 0.25, 0.12, 0.14);
+            }
+
+            locked() {
+                this.playTone(160, 'square', 0.08, 0.08, 0);
+                this.playTone(130, 'square', 0.1, 0.08, 0.08);
+            }
+
+            victory() {
+                const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+                const times = [0, 0.12, 0.24, 0.36, 0.52, 0.66];
+                notes.forEach((n, i) => {
+                    this.playTone(n, 'square', 0.16, 0.13, times[i]);
+                });
+            }
+        }
+
+        const audio = new RetroAudio();
+
+        /**
+         * ============================================================================
+         * СЦЕНАРИЙ ПЕРЕГОВОРОВ И ПРАВИЛА КИТАЙСКОГО ДЕЛОВОГО ЭТИКЕТА
+         * ============================================================================
+         */
+        const LEVELS_DATA = [
+            {
+                id: 1,
+                name: "Менеджер Ли",
+                role: "Руководитель отдела развития бизнеса",
+                avatar: "🎁",
+                zoneName: "Зона приветствия",
+                speech: "«Нихао! Добро пожаловать в наш шанхайский офис. Мы очень рады, что вы прилетели из Европы для обсуждения партнерства!»",
+                question: "Что вы подарите китайскому партнеру при первой деловой встрече?",
+                options: [
+                    {
+                        text: "1) Дорогие швейцарские наручные часы",
+                        correct: false,
+                        explanation: "Неверно! В китайском языке фраза «дарить часы» (送钟, sòng zhōng) звучит точно так же, как «провожать в последний путь / похороны». Это считается крайне плохой приметой."
+                    },
+                    {
+                        text: "2) Элитный чайный набор в строгой белой подарочной упаковке",
+                        correct: false,
+                        explanation: "Неверно! Белый цвет в традиционной китайской культуре символизирует траур и печаль. Для деловых подарков белую и черную обертку использовать нельзя."
+                    },
+                    {
+                        text: "3) Качественные локальные сувениры из вашей страны в красной или золотой упаковке",
+                        correct: true,
+                        explanation: "Верно! Красный и золотой цвета в Китае символизируют удачу, радость и процветание. А уникальный сувенир с вашей родины подчеркивает искреннее уважение и внимание к партнеру."
+                    }
+                ]
+            },
+            {
+                id: 2,
+                name: "Директор Ван",
+                role: "Коммерческий директор компании",
+                avatar: "📇",
+                zoneName: "Переговорная №2",
+                speech: "«Отличное начало! Прежде чем мы перейдем к условиям поставок, давайте официально обменяемся контактными данными.»",
+                question: "Как правильно передать и принять визитную карточку в Китае?",
+                options: [
+                    {
+                        text: "1) Протянуть правой рукой и сразу убрать визитку партнера в карман брюк",
+                        correct: false,
+                        explanation: "Неверно! Передача визитки одной рукой воспринимается как небрежность, а убирать карточку в карман брюк (тем более задний) — прямое неуважение к статусу собеседника."
+                    },
+                    {
+                        text: "2) Подать визитку двумя руками текстом к партнеру, а полученную внимательно изучить и положить на стол перед собой",
+                        correct: true,
+                        explanation: "Верно! В китайском этикете визитная карточка — это «лицо» человека. Подача двумя руками и внимательное чтение должности собеседника перед тем, как положить визитку на стол, демонстрируют глубокое почтение."
+                    },
+                    {
+                        text: "3) Небрежно положить свою визитку на край стола, чтобы не отвлекаться от презентации",
+                        correct: false,
+                        explanation: "Неверно! Бросать или небрежно класть визитку на край стола нарушает принципы «гуаньси» (доверительных отношений) и показывает высокомерие."
+                    }
+                ]
+            },
+            {
+                id: 3,
+                name: "Гендиректор Чэнь",
+                role: "Генеральный директор и основатель холдинга",
+                avatar: "🥂",
+                zoneName: "VIP-Зал приемов",
+                speech: "«Ваша компания произвела прекрасное впечатление! В честь будущего контракта предлагаю поднять бокалы за наше сотрудничество!»",
+                question: "Во время тоста с более старшим по рангу китайским руководителем, как нужно чокнуться бокалами?",
+                options: [
+                    {
+                        text: "1) Держать свой бокал чуть ниже края бокала руководителя",
+                        correct: true,
+                        explanation: "Верно! Опустить край своего бокала ниже уровня бокала старшего по рангу или возрасту партнера — важнейший знак скромности, иерархии и глубокого уважения в Китае."
+                    },
+                    {
+                        text: "2) Поднять свой бокал выше его бокала, чтобы показать уверенность и лидерство",
+                        correct: false,
+                        explanation: "Неверно! Поднимать бокал выше бокала руководителя или старшего партнера считается вызовом, высокомерием и потерей «лица» для принимающей стороны."
+                    },
+                    {
+                        text: "3) Чокнуться только с ближайшим ассистентом и не участвовать в общем тосте",
+                        correct: false,
+                        explanation: "Неверно! Деловое застолье и совместные тосты в Китае — ключевой этап укрепления партнерства. Отказ поддержать общий тост руководителя воспринимается как нежелание сотрудничать."
+                    }
+                ]
+            }
+        ];
+
+        /**
+         * ============================================================================
+         * НАСТРОЙКИ ИГРОВОГО МИРА И СОСТОЯНИЕ
+         * ============================================================================
+         */
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Логическое разрешение игрового мира (16:10)
+        const WORLD_W = 800;
+        const WORLD_H = 500;
+
+        const state = {
+            started: false,
+            dialogueOpen: false,
+            gameOver: false,
+            currentLevel: 1, // 1, 2, 3 или 4 (все пройдены)
+            trust: 100,
+            activeNpcIndex: null,
+            animTime: 0,
+            floatingTexts: [], // Всплывающие эффекты (+доверие, сердечки, замки)
+            targetPoint: null  // Точка движения при клике мышью/тапе
+        };
+
+        // Игрок (европейский бизнесмен)
+        const player = {
+            x: 110,
+            y: 370,
+            w: 28,
+            h: 36,
+            speed: 185,
+            dir: 'right', // down, up, left, right
+            moving: false,
+            walkFrame: 0
+        };
+
+        // 3 китайских бизнес-партнера в разных зонах офиса
+        const npcs = [
+            {
+                id: 1,
+                x: 215,
+                y: 165,
+                w: 28,
+                h: 36,
+                suitColor: '#1e3a8a', // Темно-синий костюм
+                tieColor: '#ef4444',  // Красный галстук
+                hairColor: '#111827',
+                glasses: true,
+                completed: false,
+                emote: '!'
+            },
+            {
+                id: 2,
+                x: 455,
+                y: 285,
+                w: 28,
+                h: 36,
+                suitColor: '#374151', // Графитовый костюм
+                tieColor: '#f59e0b',  // Золотой галстук
+                hairColor: '#1f2937',
+                glasses: false,
+                completed: false,
+                emote: '🔒'
+            },
+            {
+                id: 3,
+                x: 685,
+                y: 155,
+                w: 28,
+                h: 36,
+                suitColor: '#7f1d1d', // Бордовый премиум-пиджак
+                tieColor: '#fbbf24',  // Золотой галстук
+                hairColor: '#9ca3af', // Благородная седина
+                glasses: true,
+                completed: false,
+                emote: '🔒'
+            }
+        ];
+
+        // Коллизии мебели и стен офиса (x, y, w, h)
+        const obstacles = [
+            // Внешние стены
+            { x: 0, y: 0, w: 800, h: 68 },     // Верхняя стена с панорамными окнами
+            { x: 0, y: 486, w: 800, h: 14 },   // Нижняя граница
+            { x: 0, y: 0, w: 14, h: 500 },     // Левая стена
+            { x: 786, y: 0, w: 14, h: 500 },   // Правая стена
+
+            // Перегородки между 3 переговорными зонами (с широкими проходами)
+            { x: 315, y: 68, w: 18, h: 205 },  // Перегородка 1 (проход снизу)
+            { x: 555, y: 225, w: 18, h: 265 }, // Перегородка 2 (проход сверху)
+
+            // Столы переговоров (нельзя проходить сквозь столы)
+            { x: 155, y: 155, w: 48, h: 62 },  // Стол в зоне 1
+            { x: 390, y: 275, w: 52, h: 64 },  // Стол в зоне 2
+            { x: 620, y: 145, w: 52, h: 66 },  // VIP стол в зоне 3
+
+            // Декоративные объекты с коллизией (кулер, диван, растения)
+            { x: 32, y: 80, w: 32, h: 36 },    // Кулер с водой
+            { x: 32, y: 130, w: 36, h: 75 },   // Диван ожидания
+            { x: 275, y: 80, w: 28, h: 30 },   // Растение 1
+            { x: 515, y: 435, w: 28, h: 32 },  // Растение 2
+            { x: 745, y: 435, w: 28, h: 32 }   // Растение 3
+        ];
+
+        // Управление клавиатурой и кнопками
+        const keys = {
+            up: false,
+            down: false,
+            left: false,
+            right: false
+        };
+
+        /**
+         * ============================================================================
+         * АДАПТАЦИЯ РАЗМЕРА CANVAS ПОД КОНТЕЙНЕР
+         * ============================================================================
+         */
+        function resizeCanvas() {
+            const container = document.getElementById('game-container');
+            const rect = container.getBoundingClientRect();
+            canvas.width = WORLD_W;
+            canvas.height = WORLD_H;
+        }
+        window.addEventListener('resize', resizeCanvas);
+
+        /**
+         * ============================================================================
+         * ФИЗИКА И КОЛЛИЗИИ
+         * ============================================================================
+         */
+        function rectsOverlap(a, b) {
+            return (
+                a.x < b.x + b.w &&
+                a.x + a.w > b.x &&
+                a.y < b.y + b.h &&
+                a.y + a.h > b.y
+            );
+        }
+
+        function canMoveTo(nx, ny) {
+            // Хитбокс ног персонажа для удобного обхода углов
+            const footBox = {
+                x: nx + 4,
+                y: ny + 18,
+                w: player.w - 8,
+                h: player.h - 18
+            };
+
+            for (const obs of obstacles) {
+                if (rectsOverlap(footBox, obs)) return false;
+            }
+
+            for (const npc of npcs) {
+                const npcFoot = { x: npc.x + 4, y: npc.y + 18, w: npc.w - 8, h: npc.h - 18 };
+                if (rectsOverlap(footBox, npcFoot)) return false;
+            }
+
+            return true;
+        }
+
+        function getNearbyNpc() {
+            const px = player.x + player.w / 2;
+            const py = player.y + player.h / 2;
+
+            for (let i = 0; i < npcs.length; i++) {
+                const n = npcs[i];
+                const nx = n.x + n.w / 2;
+                const ny = n.y + n.h / 2;
+                const dist = Math.hypot(px - nx, py - ny);
+                if (dist < 78) {
+                    return i;
+                }
+            }
+            return null;
+        }
+
+        function addFloatingText(x, y, text, color = '#fbbf24') {
+            state.floatingTexts.push({
+                x,
+                y,
+                text,
+                color,
+                life: 1.4
+            });
+        }
+
+        /**
+         * ============================================================================
+         * ОБНОВЛЕНИЕ ЛОГИКИ ИГРЫ (UPDATE)
+         * ============================================================================
+         */
+        function update(dt) {
+            state.animTime += dt;
+
+            // Обновление всплывающих текстов
+            for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
+                const ft = state.floatingTexts[i];
+                ft.y -= 28 * dt;
+                ft.life -= dt;
+                if (ft.life <= 0) {
+                    state.floatingTexts.splice(i, 1);
+                }
+            }
+
+            if (!state.started || state.dialogueOpen || state.gameOver) {
+                player.moving = false;
+                return;
+            }
+
+            let dx = 0;
+            let dy = 0;
+
+            if (keys.up) dy -= 1;
+            if (keys.down) dy += 1;
+            if (keys.left) dx -= 1;
+            if (keys.right) dx += 1;
+
+            // Если нажаты клавиши, сбрасываем точку клика мышью
+            if (dx !== 0 || dy !== 0) {
+                state.targetPoint = null;
+            } else if (state.targetPoint) {
+                const px = player.x + player.w / 2;
+                const py = player.y + player.h / 2;
+                const diffX = state.targetPoint.x - px;
+                const diffY = state.targetPoint.y - py;
+                const dist = Math.hypot(diffX, diffY);
+
+                if (dist > 6) {
+                    dx = diffX / dist;
+                    dy = diffY / dist;
+                } else {
+                    state.targetPoint = null;
+                }
+            }
+
+            if (dx !== 0 || dy !== 0) {
+                // Нормализация вектора при движении по диагонали
+                if (!state.targetPoint && dx !== 0 && dy !== 0) {
+                    const inv = 1 / Math.sqrt(2);
+                    dx *= inv;
+                    dy *= inv;
+                }
+
+                // Определение направления взгляда
+                if (Math.abs(dx) > Math.abs(dy)) {
+                    player.dir = dx > 0 ? 'right' : 'left';
+                } else {
+                    player.dir = dy > 0 ? 'down' : 'up';
+                }
+
+                const nextX = player.x + dx * player.speed * dt;
+                const nextY = player.y + dy * player.speed * dt;
+
+                let moved = false;
+                if (canMoveTo(nextX, player.y)) {
+                    player.x = nextX;
+                    moved = true;
+                }
+                if (canMoveTo(player.x, nextY)) {
+                    player.y = nextY;
+                    moved = true;
+                }
+
+                player.moving = moved;
+                if (moved) {
+                    player.walkFrame += dt * 10;
+                    audio.step();
+                } else {
+                    state.targetPoint = null;
+                }
+            } else {
+                player.moving = false;
+                player.walkFrame = 0;
+            }
+
+            // Проверка близости к партнерам для показа подсказки
+            const nearIdx = getNearbyNpc();
+            const promptEl = document.getElementById('interact-prompt');
+            const labelEl = document.getElementById('interact-label');
+
+            if (nearIdx !== null) {
+                const npc = npcs[nearIdx];
+                const lvlData = LEVELS_DATA[nearIdx];
+                promptEl.classList.remove('hidden');
+
+                if (npc.completed) {
+                    labelEl.textContent = `${lvlData.name}: Переговоры успешно завершены ✓`;
+                } else if (npc.id > state.currentLevel) {
+                    labelEl.textContent = `🔒 Сначала завершите переговоры уровня ${state.currentLevel}`;
+                } else {
+                    labelEl.textContent = `Нажмите [E] / [Пробел] — Поговорить с: ${lvlData.name}`;
+                }
+            } else {
+                promptEl.classList.add('hidden');
+            }
+        }
+
+        /**
+         * ============================================================================
+         * ПРОЦЕДУРНАЯ ПИКСЕЛЬНАЯ ОТРИСОВКА ОФИСА И ПЕРСОНАЖЕЙ (RENDER)
+         * ============================================================================
+         */
+        function drawPixelRect(x, y, w, h, color) {
+            ctx.fillStyle = color;
+            ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+        }
+
+        function drawOfficeBackground() {
+            // 1. Паркетный / плиточный пол современного офиса
+            const tileSize = 32;
+            for (let y = 68; y < WORLD_H; y += tileSize) {
+                for (let x = 0; x < WORLD_W; x += tileSize) {
+                    const isEven = ((x / tileSize) + (y / tileSize)) % 2 === 0;
+                    drawPixelRect(x, y, tileSize, tileSize, isEven ? '#e2d6c1' : '#d8cab2');
+                    // Тонкий шов плитки
+                    ctx.strokeStyle = 'rgba(130, 112, 85, 0.18)';
+                    ctx.strokeRect(x + 0.5, y + 0.5, tileSize - 1, tileSize - 1);
+                }
+            }
+
+            // 2. Ковры в трех зонах переговоров
+            // Зона 1 (Синий деловой ковер)
+            drawPixelRect(95, 115, 185, 150, '#2b4c7e');
+            drawPixelRect(101, 121, 173, 138, '#365d99');
+            ctx.strokeStyle = '#93c5fd';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(105, 125, 165, 130);
+
+            // Зона 2 (Изумрудный ковер)
+            drawPixelRect(355, 235, 175, 155, '#1e5641');
+            drawPixelRect(361, 241, 163, 143, '#276e53');
+            ctx.strokeStyle = '#6ee7b7';
+            ctx.strokeRect(365, 245, 155, 135);
+
+            // Зона 3 (Красно-золотой VIP-ковер)
+            drawPixelRect(590, 105, 175, 165, '#7f1d1d');
+            drawPixelRect(596, 111, 163, 153, '#991b1b');
+            ctx.strokeStyle = '#fbbf24';
+            ctx.strokeRect(600, 115, 155, 145);
+
+            // 3. Верхняя стена и панорамные окна с видом на небоскребы Шанхая
+            drawPixelRect(0, 0, WORLD_W, 68, '#334155');
+            drawPixelRect(0, 62, WORLD_W, 6, '#1e293b'); // Плинтус
+
+            const windows = [95, 360, 600];
+            windows.forEach((wx) => {
+                // Рама окна
+                drawPixelRect(wx, 10, 165, 48, '#0f172a');
+                // Небо
+                drawPixelRect(wx + 4, 14, 157, 40, '#38bdf8');
+                drawPixelRect(wx + 4, 34, 157, 20, '#7dd3fc');
+                // Силуэты небоскребов на фоне
+                drawPixelRect(wx + 14, 22, 18, 32, '#1e3a8a');
+                drawPixelRect(wx + 38, 17, 22, 37, '#1d4ed8');
+                drawPixelRect(wx + 70, 25, 16, 29, '#2563eb');
+                drawPixelRect(wx + 95, 16, 24, 38, '#1e40af');
+                drawPixelRect(wx + 128, 24, 20, 30, '#3b82f6');
+                // Огоньки в окнах небоскребов
+                drawPixelRect(wx + 44, 22, 3, 3, '#fef08a');
+                drawPixelRect(wx + 50, 28, 3, 3, '#fef08a');
+                drawPixelRect(wx + 102, 21, 3, 3, '#fef08a');
+                drawPixelRect(wx + 108, 30, 3, 3, '#fef08a');
+                // Переплет окна
+                drawPixelRect(wx + 81, 14, 4, 40, '#1e293b');
+            });
+
+            // Китайский красный фонарик-декор в VIP зоне
+            drawPixelRect(772, 18, 12, 16, '#dc2626');
+            drawPixelRect(774, 16, 8, 3, '#fbbf24');
+            drawPixelRect(774, 34, 8, 3, '#fbbf24');
+            drawPixelRect(777, 37, 2, 6, '#f59e0b');
+
+            // 4. Внутренние офисные перегородки со стеклянными вставками
+            // Перегородка 1
+            drawPixelRect(315, 68, 18, 205, '#475569');
+            drawPixelRect(319, 75, 10, 185, '#94a3b8');
+            drawPixelRect(315, 265, 18, 8, '#1e293b');
+
+            // Перегородка 2
+            drawPixelRect(555, 225, 18, 265, '#475569');
+            drawPixelRect(559, 233, 10, 245, '#94a3b8');
+            drawPixelRect(555, 225, 18, 8, '#1e293b');
+
+            // 5. Таблички уровней на полу/коврах
+            drawZoneBadge(187, 246, "УРОВЕНЬ 1", state.currentLevel >= 1, npcs[0].completed);
+            drawZoneBadge(442, 366, "УРОВЕНЬ 2", state.currentLevel >= 2, npcs[1].completed);
+            drawZoneBadge(677, 246, "УРОВЕНЬ 3", state.currentLevel >= 3, npcs[2].completed);
+
+            // 6. Мебель и декор
+            drawWaterCooler(32, 80);
+            drawSofa(32, 130);
+            drawPlant(275, 80);
+            drawPlant(515, 435);
+            drawPlant(745, 435);
+
+            // Переговорные столы с деталями (документы, чайный сервиз, визитки)
+            drawMeetingTable(155, 155, 48, 62, 'gift');
+            drawMeetingTable(390, 275, 52, 64, 'cards');
+            drawMeetingTable(620, 145, 52, 66, 'tea');
+        }
+
+        function drawZoneBadge(cx, cy, text, unlocked, completed) {
+            const w = 84;
+            const h = 18;
+            const x = cx - w / 2;
+            const y = cy - h / 2;
+            const bg = completed ? '#065f46' : (unlocked ? '#92400e' : '#1e293b');
+            const border = completed ? '#34d399' : (unlocked ? '#fbbf24' : '#475569');
+            drawPixelRect(x, y, w, h, bg);
+            ctx.strokeStyle = border;
+            ctx.lineWidth = 2;
+            ctx.strokeRect(x, y, w, h);
+
+            ctx.fillStyle = completed ? '#a7f3d0' : (unlocked ? '#fef3c7' : '#94a3b8');
+            ctx.font = 'bold 9px "Rubik", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(completed ? `${text} ✓` : text, cx, cy + 0.5);
+        }
+
+        function drawWaterCooler(x, y) {
+            // Тень
+            drawPixelRect(x + 2, y + 32, 28, 6, 'rgba(0,0,0,0.2)');
+            // Корпус
+            drawPixelRect(x + 4, y + 14, 24, 22, '#f8fafc');
+            drawPixelRect(x + 6, y + 18, 20, 8, '#cbd5e1');
+            // Краники
+            drawPixelRect(x + 10, y + 21, 3, 3, '#ef4444');
+            drawPixelRect(x + 19, y + 21, 3, 3, '#3b82f6');
+            // Бутыль с водой
+            drawPixelRect(x + 7, y, 18, 15, '#38bdf8');
+            drawPixelRect(x + 10, y + 3, 4, 9, '#bae6fd');
+        }
+
+        function drawSofa(x, y) {
+            drawPixelRect(x + 2, y + 70, 34, 7, 'rgba(0,0,0,0.2)');
+            // Спинка
+            drawPixelRect(x, y, 12, 72, '#1e3a8a');
+            // Сиденье
+            drawPixelRect(x + 10, y + 4, 24, 64, '#2563eb');
+            // Подлокотники
+            drawPixelRect(x + 2, y, 32, 8, '#1d4ed8');
+            drawPixelRect(x + 2, y + 64, 32, 8, '#1d4ed8');
+        }
+
+        function drawPlant(x, y) {
+            drawPixelRect(x + 4, y + 26, 20, 6, 'rgba(0,0,0,0.22)');
+            // Горшок
+            drawPixelRect(x + 7, y + 16, 14, 12, '#b45309');
+            drawPixelRect(x + 5, y + 14, 18, 4, '#d97706');
+            // Листья
+            drawPixelRect(x + 4, y + 4, 20, 12, '#15803d');
+            drawPixelRect(x + 8, y, 12, 10, '#22c55e');
+            drawPixelRect(x + 2, y + 8, 8, 6, '#16a34a');
+            drawPixelRect(x + 18, y + 7, 8, 6, '#16a34a');
+        }
+
+        function drawMeetingTable(x, y, w, h, propType) {
+            // Тень стола
+            drawPixelRect(x + 4, y + h - 2, w - 4, 8, 'rgba(0,0,0,0.25)');
+            // Ножки
+            drawPixelRect(x + 6, y + h - 8, 6, 10, '#451a03');
+            drawPixelRect(x + w - 12, y + h - 8, 6, 10, '#451a03');
+            // Столешница из красного дерева
+            drawPixelRect(x, y, w, h - 6, '#78350f');
+            drawPixelRect(x + 3, y + 3, w - 6, h - 12, '#92400e');
+
+            // Предметы на столе в зависимости от уровня
+            if (propType === 'gift') {
+                // Красная подарочная коробка с золотой лентой
+                drawPixelRect(x + 16, y + 18, 16, 14, '#dc2626');
+                drawPixelRect(x + 22, y + 18, 4, 14, '#fbbf24');
+                drawPixelRect(x + 16, y + 23, 16, 4, '#fbbf24');
+            } else if (propType === 'cards') {
+                // Визитница и документы
+                drawPixelRect(x + 12, y + 14, 14, 18, '#f8fafc');
+                drawPixelRect(x + 30, y + 24, 10, 7, '#fef08a');
+            } else if (propType === 'tea') {
+                // Чайник и пиалы для тоста
+                drawPixelRect(x + 18, y + 16, 14, 12, '#059669');
+                drawPixelRect(x + 14, y + 34, 7, 7, '#f8fafc');
+                drawPixelRect(x + 30, y + 34, 7, 7, '#f8fafc');
+            }
+        }
+
+        /**
+         * Отрисовка пиксельного персонажа (Игрока или Китайского Партнера)
+         */
+        function drawCharacter(char, isPlayer) {
+            const bob = (!isPlayer)
+                ? Math.sin(state.animTime * 3 + char.id) * 1.5
+                : (char.moving ? Math.abs(Math.sin(char.walkFrame)) * -3 : 0);
+
+            const x = Math.round(char.x);
+            const y = Math.round(char.y + bob);
+
+            // Тень под ногами
+            drawPixelRect(x + 4, Math.round(char.y) + char.h - 4, char.w - 8, 6, 'rgba(0,0,0,0.32)');
+
+            // Ноги (анимация шага)
+            const legOffset = (isPlayer && char.moving) ? Math.sin(char.walkFrame) * 3 : 0;
+            drawPixelRect(x + 7, y + 25 + legOffset, 5, 9, '#111827');
+            drawPixelRect(x + 16, y + 25 - legOffset, 5, 9, '#111827');
+
+            // Пиджак (деловой костюм)
+            const suit = isPlayer ? '#2563eb' : char.suitColor;
+            drawPixelRect(x + 4, y + 13, 20, 14, suit);
+
+            // Белая рубашка и галстук
+            drawPixelRect(x + 11, y + 13, 6, 11, '#f8fafc');
+            const tie = isPlayer ? '#f59e0b' : char.tieColor;
+            drawPixelRect(x + 13, y + 15, 2, 8, tie);
+
+            // Руки
+            drawPixelRect(x + 1, y + 14 - legOffset * 0.5, 4, 10, suit);
+            drawPixelRect(x + 23, y + 14 + legOffset * 0.5, 4, 10, suit);
+            drawPixelRect(x + 1, y + 23 - legOffset * 0.5, 4, 3, '#fed7aa');
+            drawPixelRect(x + 23, y + 23 + legOffset * 0.5, 4, 3, '#fed7aa');
+
+            // Голова
+            const skin = isPlayer ? '#ffedd5' : '#fde68a';
+            drawPixelRect(x + 6, y + 1, 16, 13, skin);
+
+            // Прическа
+            const hair = isPlayer ? '#92400e' : char.hairColor;
+            drawPixelRect(x + 5, y, 18, 4, hair);
+            drawPixelRect(x + 5, y + 2, 3, 5, hair);
+            drawPixelRect(x + 20, y + 2, 3, 5, hair);
+
+            // Глаза и очки (в зависимости от направления взгляда)
+            if (!isPlayer || char.dir !== 'up') {
+                const eyeShift = isPlayer
+                    ? (char.dir === 'left' ? -2 : (char.dir === 'right' ? 2 : 0))
+                    : -1;
+
+                drawPixelRect(x + 9 + eyeShift, y + 6, 2, 3, '#0f172a');
+                drawPixelRect(x + 16 + eyeShift, y + 6, 2, 3, '#0f172a');
+
+                if (!isPlayer && char.glasses) {
+                    ctx.strokeStyle = '#1e293b';
+                    ctx.lineWidth = 1.5;
+                    ctx.strokeRect(x + 7 + eyeShift, y + 5, 5, 4);
+                    ctx.strokeRect(x + 14 + eyeShift, y + 5, 5, 4);
+                }
+            }
+
+            // Иконка статуса над головой китайского партнера
+            if (!isPlayer) {
+                const badgeY = y - 22 + Math.sin(state.animTime * 4 + char.id) * 2.5;
+                const isUnlocked = char.id <= state.currentLevel;
+
+                drawPixelRect(x + 3, badgeY, 22, 16, char.completed ? '#10b981' : (isUnlocked ? '#f59e0b' : '#334155'));
+                ctx.strokeStyle = '#0f172a';
+                ctx.lineWidth = 1.5;
+                ctx.strokeRect(x + 3, badgeY, 22, 16);
+
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 10px "Rubik", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                const symbol = char.completed ? '✓' : (isUnlocked ? '!' : '🔒');
+                ctx.fillText(symbol, x + 14, badgeY + 8.5);
+            }
+        }
+
+        function drawTargetMarker() {
+            if (!state.targetPoint) return;
+            const pulse = Math.sin(state.animTime * 8) * 3;
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(state.targetPoint.x, state.targetPoint.y, 7 + pulse, 0, Math.PI * 2);
+            ctx.stroke();
+        }
+
+        function drawFloatingTexts() {
+            for (const ft of state.floatingTexts) {
+                ctx.save();
+                ctx.globalAlpha = Math.min(1, ft.life);
+                ctx.font = 'bold 12px "Rubik", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#0f172a';
+                ctx.fillText(ft.text, ft.x + 1, ft.y + 1);
+                ctx.fillStyle = ft.color;
+                ctx.fillText(ft.text, ft.x, ft.y);
+                ctx.restore();
+            }
+        }
+
+        function render() {
+            ctx.clearRect(0, 0, WORLD_W, WORLD_H);
+
+            drawOfficeBackground();
+            drawTargetMarker();
+
+            // Сортировка персонажей по оси Y (Y-sorting) для правильного перекрытия
+            const entities = [
+                { obj: player, isPlayer: true },
+                ...npcs.map(n => ({ obj: n, isPlayer: false }))
+            ].sort((a, b) => a.obj.y - b.obj.y);
+
+            for (const ent of entities) {
+                drawCharacter(ent.obj, ent.isPlayer);
+            }
+
+            drawFloatingTexts();
+        }
+
+        /**
+         * ============================================================================
+         * СИСТЕМА ДИАЛОГОВ И ПРОВЕРКИ ОТВЕТОВ
+         * ============================================================================
+         */
+        function tryInteract() {
+            if (!state.started || state.dialogueOpen || state.gameOver) return;
+
+            const idx = getNearbyNpc();
+            if (idx === null) return;
+
+            const npc = npcs[idx];
+            const lvlData = LEVELS_DATA[idx];
+
+            if (npc.completed) {
+                audio.talk();
+                addFloatingText(npc.x + 14, npc.y - 10, "Сделка согласована! ✓", "#34d399");
+                return;
+            }
+
+            if (npc.id > state.currentLevel) {
+                audio.locked();
+                addFloatingText(npc.x + 14, npc.y - 10, `Сначала уровень ${state.currentLevel}!`, "#f87171");
+                return;
+            }
+
+            openDialogue(idx);
+        }
+
+        function openDialogue(idx) {
+            state.dialogueOpen = true;
+            state.targetPoint = null;
+            state.activeNpcIndex = idx;
+            audio.talk();
+
+            const data = LEVELS_DATA[idx];
+            document.getElementById('npc-avatar').textContent = data.avatar;
+            document.getElementById('npc-level-tag').textContent = `УРОВЕНЬ ${data.id} / 3`;
+            document.getElementById('npc-name').textContent = data.name;
+            document.getElementById('npc-role').textContent = data.role;
+            document.getElementById('npc-speech').textContent = data.speech;
+            document.getElementById('npc-question').textContent = data.question;
+
+            const optionsContainer = document.getElementById('options-container');
+            const feedbackBox = document.getElementById('feedback-box');
+            optionsContainer.innerHTML = '';
+            optionsContainer.classList.remove('hidden');
+            feedbackBox.classList.add('hidden');
+
+            data.options.forEach((opt) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn w-full p-3.5 text-xs sm:text-sm font-medium leading-snug';
+                btn.textContent = opt.text;
+                btn.onclick = () => handleOptionSelect(opt);
+                optionsContainer.appendChild(btn);
+            });
+
+            document.getElementById('dialogue-overlay').classList.remove('hidden');
+        }
+
+        function handleOptionSelect(option) {
+            const optionsContainer = document.getElementById('options-container');
+            const feedbackBox = document.getElementById('feedback-box');
+            const feedbackIcon = document.getElementById('feedback-icon');
+            const feedbackTitle = document.getElementById('feedback-title');
+            const feedbackDesc = document.getElementById('feedback-desc');
+            const continueBtn = document.getElementById('feedback-continue-btn');
+
+            optionsContainer.classList.add('hidden');
+            feedbackBox.classList.remove('hidden');
+
+            if (option.correct) {
+                audio.success();
+                feedbackBox.className = 'mt-4 p-4 rounded-lg border-2 bg-emerald-950/80 border-emerald-500 text-emerald-100';
+                feedbackIcon.textContent = '🎉';
+                feedbackTitle.textContent = 'Отлично! Правило этикета соблюдено!';
+                feedbackTitle.className = 'font-extrabold text-sm sm:text-base mb-1 text-emerald-300';
+                feedbackDesc.textContent = option.explanation;
+
+                // Небольшой бонус доверия, если оно было снижено
+                state.trust = Math.min(100, state.trust + 10);
+                updateHUD();
+
+                const npc = npcs[state.activeNpcIndex];
+                npc.completed = true;
+
+                continueBtn.textContent = state.currentLevel < 3 ? 'Перейти к следующему партнеру ➔' : 'Завершить переговоры 🏆';
+                continueBtn.onclick = () => {
+                    closeDialogue();
+                    addFloatingText(npc.x + 14, npc.y - 12, "Уважение заслужено! 🤝", "#34d399");
+
+                    if (state.currentLevel < 3) {
+                        state.currentLevel++;
+                        updateHUD();
+                    } else {
+                        state.currentLevel = 4;
+                        updateHUD();
+                        showVictoryScreen();
+                    }
+                };
+            } else {
+                audio.error();
+                feedbackBox.className = 'mt-4 p-4 rounded-lg border-2 bg-red-950/85 border-red-500 text-red-100';
+                feedbackIcon.textContent = '⚠️';
+                feedbackTitle.textContent = 'Ошибка делового этикета!';
+                feedbackTitle.className = 'font-extrabold text-sm sm:text-base mb-1 text-red-300';
+                feedbackDesc.textContent = option.explanation;
+
+                state.trust = Math.max(10, state.trust - 20);
+                updateHUD();
+
+                continueBtn.textContent = 'Попробовать ответить снова ↺';
+                continueBtn.onclick = () => {
+                    feedbackBox.classList.add('hidden');
+                    optionsContainer.classList.remove('hidden');
+                };
+            }
+        }
+
+        function closeDialogue() {
+            state.dialogueOpen = false;
+            state.activeNpcIndex = null;
+            document.getElementById('dialogue-overlay').classList.add('hidden');
+        }
+
+        function updateHUD() {
+            const trustBar = document.getElementById('trust-bar');
+            const trustValue = document.getElementById('trust-value');
+            const stageBadge = document.getElementById('stage-badge');
+            const objectiveText = document.getElementById('objective-text');
+
+            trustBar.style.width = `${state.trust}%`;
+            trustValue.textContent = `${state.trust}%`;
+
+            if (state.trust >= 70) {
+                trustBar.className = 'h-full bg-gradient-to-r from-emerald-500 to-lime-400 transition-all duration-300';
+                trustValue.className = 'text-xs font-bold text-emerald-400';
+            } else if (state.trust >= 40) {
+                trustBar.className = 'h-full bg-gradient-to-r from-amber-500 to-yellow-400 transition-all duration-300';
+                trustValue.className = 'text-xs font-bold text-amber-400';
+            } else {
+                trustBar.className = 'h-full bg-gradient-to-r from-red-600 to-orange-500 transition-all duration-300';
+                trustValue.className = 'text-xs font-bold text-red-400';
+            }
+
+            if (state.currentLevel <= 3) {
+                stageBadge.textContent = `${state.currentLevel}/3`;
+                const nextPartner = LEVELS_DATA[state.currentLevel - 1];
+                objectiveText.textContent = `Цель: Подойдите к ${nextPartner.name} (Уровень ${state.currentLevel}/3)`;
+            } else {
+                stageBadge.textContent = '3/3 ✓';
+                objectiveText.textContent = 'Все переговоры успешно завершены!';
+            }
+        }
+
+        function showVictoryScreen() {
+            state.gameOver = true;
+            audio.victory();
+
+            document.getElementById('final-trust').textContent = `${state.trust}%`;
+            let rank = "Дипломат-практикант";
+            if (state.trust === 100) rank = "Гранд-мастер Гуаньси";
+            else if (state.trust >= 80) rank = "Почетный партнер";
+            else if (state.trust >= 50) rank = "Успешный переговорщик";
+
+            document.getElementById('final-rank').textContent = rank;
+            document.getElementById('end-overlay').classList.remove('hidden');
+        }
+
+        function resetGame() {
+            state.started = true;
+            state.dialogueOpen = false;
+            state.gameOver = false;
+            state.currentLevel = 1;
+            state.trust = 100;
+            state.activeNpcIndex = null;
+            state.targetPoint = null;
+            state.floatingTexts = [];
+
+            player.x = 110;
+            player.y = 370;
+            player.dir = 'right';
+
+            npcs.forEach(n => n.completed = false);
+
+            document.getElementById('start-overlay').classList.add('hidden');
+            document.getElementById('dialogue-overlay').classList.add('hidden');
+            document.getElementById('end-overlay').classList.add('hidden');
+
+            updateHUD();
+            audio.talk();
+        }
+
+        /**
+         * ============================================================================
+         * ОБРАБОТЧИКИ ВВОДА (КЛАВИАТУРА, МЫШЬ, СЕНСОРНОЕ УПРАВЛЕНИЕ)
+         * ============================================================================
+         */
+        window.addEventListener('keydown', (e) => {
+            const code = e.code;
+            if (code === 'ArrowUp' || code === 'KeyW') keys.up = true;
+            if (code === 'ArrowDown' || code === 'KeyS') keys.down = true;
+            if (code === 'ArrowLeft' || code === 'KeyA') keys.left = true;
+            if (code === 'ArrowRight' || code === 'KeyD') keys.right = true;
+
+            if (code === 'KeyE' || code === 'Space' || code === 'Enter') {
+                if (state.started && !state.dialogueOpen && !state.gameOver) {
+                    e.preventDefault();
+                    tryInteract();
+                }
+            }
+            if (code === 'Escape' && state.dialogueOpen) {
+                closeDialogue();
+            }
+        });
+
+        window.addEventListener('keyup', (e) => {
+            const code = e.code;
+            if (code === 'ArrowUp' || code === 'KeyW') keys.up = false;
+            if (code === 'ArrowDown' || code === 'KeyS') keys.down = false;
+            if (code === 'ArrowLeft' || code === 'KeyA') keys.left = false;
+            if (code === 'ArrowRight' || code === 'KeyD') keys.right = false;
+        });
+
+        // Клик / тап по игровому полю для перемещения или запуска диалога
+        function handleCanvasPointer(clientX, clientY) {
+            if (!state.started || state.dialogueOpen || state.gameOver) return;
+            audio.init();
+
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = WORLD_W / rect.width;
+            const scaleY = WORLD_H / rect.height;
+
+            const clickX = (clientX - rect.left) * scaleX;
+            const clickY = (clientY - rect.top) * scaleY;
+
+            // Проверяем, кликнул ли игрок прямо по партнеру, стоя рядом с ним
+            const nearIdx = getNearbyNpc();
+            if (nearIdx !== null) {
+                const n = npcs[nearIdx];
+                if (clickX >= n.x - 15 && clickX <= n.x + n.w + 15 &&
+                    clickY >= n.y - 25 && clickY <= n.y + n.h + 15) {
+                    tryInteract();
+                    return;
+                }
+            }
+
+            state.targetPoint = {
+                x: Math.max(28, Math.min(WORLD_W - 28, clickX)),
+                y: Math.max(85, Math.min(WORLD_H - 28, clickY))
+            };
+        }
+
+        canvas.addEventListener('mousedown', (e) => handleCanvasPointer(e.clientX, e.clientY));
+        canvas.addEventListener('touchstart', (e) => {
+            if (e.touches.length > 0) {
+                handleCanvasPointer(e.touches[0].clientX, e.touches[0].clientY);
+            }
+        }, { passive: true });
+
+        // Виртуальная крестовина D-Pad
+        document.querySelectorAll('.dpad-btn').forEach(btn => {
+            const dir = btn.dataset.dir;
+            const startMove = (e) => {
+                e.preventDefault();
+                audio.init();
+                keys[dir] = true;
+            };
+            const stopMove = (e) => {
+                e.preventDefault();
+                keys[dir] = false;
+            };
+
+            btn.addEventListener('mousedown', startMove);
+            btn.addEventListener('mouseup', stopMove);
+            btn.addEventListener('mouseleave', stopMove);
+            btn.addEventListener('touchstart', startMove, { passive: false });
+            btn.addEventListener('touchend', stopMove, { passive: false });
+        });
+
+        // Кнопки интерфейса
+        document.getElementById('start-btn').addEventListener('click', () => {
+            audio.init();
+            resetGame();
+        });
+
+        document.getElementById('restart-btn').addEventListener('click', () => {
+            resetGame();
+        });
+
+        document.getElementById('close-dialogue-btn').addEventListener('click', () => {
+            closeDialogue();
+        });
+
+        document.getElementById('mobile-action-btn').addEventListener('click', () => {
+            audio.init();
+            tryInteract();
+        });
+
+        document.getElementById('sound-toggle').addEventListener('click', (e) => {
+            audio.enabled = !audio.enabled;
+            e.currentTarget.textContent = audio.enabled ? '🔊' : '🔇';
+        });
+
+        /**
+         * ============================================================================
+         * ГЛАВНЫЙ ИГРОВОЙ ЦИКЛ (GAME LOOP)
+         * ============================================================================
+         */
+        let lastTimestamp = 0;
+
+        function gameLoop(timestamp) {
+            if (!lastTimestamp) lastTimestamp = timestamp;
+            const dt = Math.min((timestamp - lastTimestamp) / 1000, 0.05);
+            lastTimestamp = timestamp;
+
+            update(dt);
+            render();
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        window.onload = function () {
+            resizeCanvas();
+            updateHUD();
+            requestAnimationFrame(gameLoop);
+        };
+    </script>
+</body>
+</html>
